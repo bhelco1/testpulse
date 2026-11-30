@@ -1,7 +1,7 @@
 {
   "name": "testpulse",
   "tagline": "Live test-results dashboard that all my projects report into \u2014 QA tool and hiring-manager portfolio piece",
-  "updated": "2026-11-23",
+  "updated": "2026-11-30",
   "state": "active",
   "planDoc": "docs/spec.md \u00a717",
   "phases": [
@@ -46,7 +46,7 @@
       "status": "active"
     }
   ],
-  "now": "Design v24 adopted (#45); chart, run-page speed and PR-commit fixes merged (#46-#48)",
+  "now": "Link preview and site icons (v21 item 3) built from static Source Serif 4 Display; PR in review",
   "next": "Find why run pages are still slow on production; then build v24 (stable test count)",
   "waitingOnBobby": [
     "Move reporter v1 tag to #48",

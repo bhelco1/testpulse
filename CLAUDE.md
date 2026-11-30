@@ -13,7 +13,7 @@ If a request conflicts with the spec, stop and say so. If a decision changes, up
 
 ## Current phase
 
-Phase 7: Launch. Design v24 is in `design/` (accepted 2026-11-20; v22 to v24 are not built yet, the site still shows v21; its kiosk is a Later candidate, not built; its link preview and site icons wait on a font decision, spec section 18, question 7), and the public name is Testament; testpulse stays the internal name. The address, testament.helcolabs.com, is live since 2026-11-17 (spec section 18, question 1); the launch review is the remaining Phase 7 criterion. Update this line when a phase completes.
+Phase 7: Launch. Design v24 is in `design/` (accepted 2026-11-20; v22 to v24 are not built yet, the site still shows v21; its kiosk is a Later candidate, not built; v21's link preview and site icons are built, from static Source Serif 4 Display, decision 2026-11-30), and the public name is Testament; testpulse stays the internal name. The address, testament.helcolabs.com, is live since 2026-11-17 (spec section 18, question 1); the launch review is the remaining Phase 7 criterion. Update this line when a phase completes.
 
 ## How to work
 
@@ -55,12 +55,15 @@ lib/visibility/      public/private rules shared by queries and UI
 lib/queries/         the only data source for public pages; publishable-key client only
 lib/supabase/        server.ts (secret key, server-only), public.ts (publishable key)
 lib/ci/              CI helpers: splitting Playwright's junit file by project
+lib/brand/           link preview and site icon export: glyph outlines, ICO, PNG reading
 proxy.ts             Next.js request proxy, for /admin only: refreshes the admin session
 components/          built from the design bundle
+public/              static files: the exported link preview and site icons (npm run brand:export)
 projects/            one YAML per reporting project
 fixtures/            real result files captured from reporting projects
 supabase/migrations/ schema and RLS policies
-scripts/             project:add, projects:sync, rotate-key, backfill, reporter copy, junit split
+scripts/             project:add, projects:sync, rotate-key, backfill, reporter copy, junit split, brand export
+                     (scripts/fonts/: static fonts read only at export time, never shipped)
 .github/actions/report/  the shared report action and the canonical reporter script
 tests/e2e/           Playwright
 design/              Claude Design handoff bundle (do not edit by hand)
@@ -86,6 +89,7 @@ npm run typecheck      tsc --noEmit
 npm run test           Vitest unit tests with coverage (90% lines floor)
 npm run check:secrets  fail if any tracked path looks like a secret
 npm run check:contrast fail if a design token pair is under WCAG AA (4.5:1 text, 3:1 graphics)
+npm run brand:export   regenerate the link preview and site icons in public/ from the artboards' geometry; commit them
 npm run test:e2e       Playwright on this machine; leaves out @visual snapshot tests, refuses to run with CI set
 npm run test:e2e:docker  full Playwright suite in the pinned Playwright image, as CI runs it (needs Docker, supabase start and db:seed)
 npm run test:e2e:update  regenerate the visual snapshot PNGs in the pinned image; commit them

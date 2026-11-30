@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
@@ -75,5 +76,44 @@ describe('self-hosted fonts', () => {
       expect(text).toMatch(/^(Copyright|©)/);
       expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1');
     }
+  });
+});
+
+// The link preview and the icons are drawn from static cuts, since next/og reads neither WOFF2 nor
+// a variable font (spec section 18, question 7). They are build-time sources for
+// `npm run brand:export`, kept out of app/ so no page can ship them.
+describe('static fonts for the brand export', () => {
+  const DIR = join(ROOT, 'scripts/fonts/source-serif-4-display');
+  // Adobe's source-serif release 4.005R, TTF/ (the hashes are in the PR that added them).
+  const SHA256 = {
+    'SourceSerif4Display-Regular.ttf':
+      'a1788d674713c99e61d4541c85e5cfbc3145c4e746b0185c674a0b15f7313295',
+    'SourceSerif4Display-Semibold.ttf':
+      'ba711c7443224e9c95bc5fcd24a98f3d921e50b3873c27667884351067927a03',
+  };
+
+  it('are the two Display cuts from Adobe’s 4.005R, byte for byte, as TrueType', () => {
+    expect(readdirSync(DIR).sort()).toEqual(['OFL.txt', ...Object.keys(SHA256)].sort());
+    for (const [name, sha] of Object.entries(SHA256)) {
+      const bytes = readFileSync(join(DIR, name));
+      expect(createHash('sha256').update(bytes).digest('hex'), name).toBe(sha);
+      expect([...bytes.subarray(0, 4)], name).toEqual([0, 1, 0, 0]);
+    }
+  });
+
+  it('carry the same OFL licence as the site’s Source Serif 4', () => {
+    expect(readFileSync(join(DIR, 'OFL.txt'), 'utf8')).toBe(
+      readFileSync(join(APP, 'fonts/source-serif-4/OFL.txt'), 'utf8'),
+    );
+  });
+
+  it('are not referenced by anything a page is built from', () => {
+    const offenders = ['app', 'components']
+      .flatMap((dir) => sourceFiles(join(ROOT, dir)))
+      .filter((file) => file !== join(APP, 'fonts/fonts.test.ts'))
+      .filter((file) => readFileSync(file, 'utf8').includes('source-serif-4-display'))
+      .map((file) => relative(ROOT, file));
+
+    expect(offenders).toEqual([]);
   });
 });

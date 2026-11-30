@@ -371,6 +371,62 @@ test('shows neither “Live” nor “Offline” without scripts', { tag: '@no-j
   await expect(page.getByText(/^Live$|Offline|Updates as reports arrive/)).toHaveCount(0);
 });
 
+// Design v21 item 3: every page sends the same link preview and icons, served as static files.
+// The head is server-rendered, so one project checks it. og:image is absolute on the production
+// address (lib/pages/site-meta.ts), so the file is fetched from this server by its path.
+test(
+  'sends the link preview and the site icons, and serves each file',
+  { tag: '@no-js' },
+  async ({ page }) => {
+    const files: Record<string, RegExp> = {
+      '/share-image.png': /^image\/png$/,
+      '/favicon.ico': /^image\/(x-icon|vnd\.microsoft\.icon)$/,
+      '/icon.svg': /^image\/svg\+xml/,
+      '/favicon-32.png': /^image\/png$/,
+      '/apple-touch-icon.png': /^image\/png$/,
+    };
+    for (const path of ['/', '/privacy']) {
+      await open(page, path);
+      const head = page.locator('head');
+      const content = async (selector: string) =>
+        head.locator(selector).evaluateAll((els) => els.map((el) => el.getAttribute('content')));
+      expect(await content('meta[property="og:image"]')).toEqual([
+        'https://testament.helcolabs.com/share-image.png',
+      ]);
+      expect(await content('meta[property="og:image:width"]')).toEqual(['1200']);
+      expect(await content('meta[property="og:image:height"]')).toEqual(['630']);
+      expect(await content('meta[property="og:image:alt"]')).toEqual([
+        'Testament. A testament to every test.',
+      ]);
+      expect(await content('meta[name="twitter:card"]')).toEqual(['summary_large_image']);
+      expect(await content('meta[name="twitter:image"]')).toEqual([
+        'https://testament.helcolabs.com/share-image.png',
+      ]);
+      const links = await head
+        .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+        .evaluateAll((els) =>
+          els.map((el) => ({
+            rel: el.getAttribute('rel'),
+            href: el.getAttribute('href'),
+            type: el.getAttribute('type'),
+            sizes: el.getAttribute('sizes'),
+          })),
+        );
+      expect(links).toEqual([
+        { rel: 'icon', href: '/favicon.ico', type: null, sizes: '16x16 32x32' },
+        { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml', sizes: null },
+        { rel: 'icon', href: '/favicon-32.png', type: 'image/png', sizes: '32x32' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', type: null, sizes: '180x180' },
+      ]);
+    }
+    for (const [path, type] of Object.entries(files)) {
+      const response = await page.request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()['content-type'], path).toMatch(type);
+    }
+  },
+);
+
 // @js because axe cannot run with scripts disabled: it schedules its work with timers, and
 // Chromium fires no timers then, so the check never finishes. The markup it checks here is the
 // same server-rendered HTML the no-JS project gets.

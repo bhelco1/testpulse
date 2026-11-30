@@ -16,6 +16,7 @@
     "test:int": "vitest run --config vitest.int.config.ts",
     "check:secrets": "node scripts/check-tracked-secrets.ts",
     "check:contrast": "node scripts/check-contrast.ts",
+    "brand:export": "node scripts/brand-export.ts",
     "test:e2e": "playwright test",
     "test:e2e:docker": "bash scripts/e2e-docker.sh",
     "test:e2e:update": "bash scripts/e2e-docker.sh --update-snapshots=all",

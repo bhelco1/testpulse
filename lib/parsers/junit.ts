@@ -89,19 +89,22 @@ function toTest(testcase: XmlNode, location: string): NormalizedTest {
   return { suite, name, status: 'passed', durationMs };
 }
 
-function rootSuites(document: XmlNode, location: string): XmlNode[] {
+interface Roots {
+  readonly suites: XmlNode[];
+  /** Testcases directly under a `testsuites` wrapper, as Node's built-in test runner writes them. */
+  readonly bareTestcases: XmlNode[];
+}
+
+function roots(document: XmlNode, location: string): Roots {
   const wrapper = asNode(document['testsuites']);
   if (wrapper !== undefined) {
-    if (children(wrapper, 'testcase').length > 0) {
-      throw new ParseError(
-        'A testcase directly under testsuites has no suite; it must be inside a testsuite',
-        { location },
-      );
-    }
-    return children(wrapper, 'testsuite');
+    return {
+      suites: children(wrapper, 'testsuite'),
+      bareTestcases: children(wrapper, 'testcase'),
+    };
   }
   const single = asNode(document['testsuite']);
-  if (single !== undefined) return [single];
+  if (single !== undefined) return { suites: [single], bareTestcases: [] };
   throw new ParseError('Expected a testsuite or testsuites root element', { location });
 }
 
@@ -119,8 +122,16 @@ export function parseJunit(files: readonly string[]): NormalizedReport {
     const fileLocation = `file ${index + 1}`;
     assertNoDoctype(file);
     const document = parseXml(file);
+    const { suites, bareTestcases } = roots(document, fileLocation);
 
-    for (const suite of rootSuites(document, fileLocation)) {
+    // The wrapper's own time, when present, spans its testsuites too, so bare testcases add
+    // only their own times.
+    const bareTests = bareTestcases.map((testcase) => toTest(testcase, fileLocation));
+    tests.push(...bareTests);
+    durationMs += bareTests.reduce((total, test) => total + test.durationMs, 0);
+    assertDuration('report', 'time', durationMs, fileLocation);
+
+    for (const suite of suites) {
       const suiteName = attribute(suite, 'name');
       const location =
         suiteName === undefined ? fileLocation : `${fileLocation}, testsuite "${suiteName}"`;

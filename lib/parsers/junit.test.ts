@@ -396,6 +396,54 @@ describe('parseJunit against the full Playwright suite (every project in one fil
   });
 });
 
+describe('parseJunit against Fuelway node:test output (testcases directly under testsuites)', () => {
+  const read = (file: string) => parseJunit([readFixture(`fuelway/junit/${file}.xml`)]);
+
+  it.each([
+    ['core', 39, 102],
+    ['trip', 7, 41],
+    ['ui', 13, 6261],
+  ])('reads all %s testcases as passed, with the summed time and no start', (file, count, ms) => {
+    const report = read(file);
+    expect(report.tests).toHaveLength(count);
+    expect(countBy(report.tests.map((test) => test.status))).toEqual({ passed: count });
+    expect(report.durationMs).toBe(ms);
+    expect(report.startedAt).toBeUndefined();
+  });
+
+  it('takes the suite from classname, which node:test sets to "test" on every testcase', () => {
+    for (const file of ['core', 'trip', 'ui']) {
+      const report = read(file);
+      expect(countBy(report.tests.map((test) => test.suite))).toEqual({
+        test: report.tests.length,
+      });
+      expect(new Set(report.tests.map((test) => test.name)).size).toBe(report.tests.length);
+    }
+  });
+
+  it('keeps the name as written, apostrophes included', () => {
+    expect(read('core').tests.map((test) => test.name)).toContain(
+      "polyline: decodes Google's documented example",
+    );
+  });
+
+  it('maps the failure child to failed, with its message and the inspected error as detail', () => {
+    const report = read('trip-one-failure');
+    expect(countBy(report.tests.map((test) => test.status))).toEqual({ passed: 6, failed: 1 });
+    const failed = report.tests.find((test) => test.status === 'failed');
+    expect(failed).toMatchObject({
+      suite: 'test',
+      name: 'trip: full plan is internally consistent (fuel, money, time)',
+      durationMs: 9,
+    });
+    expect(failed?.failure?.message).toBe('arrives above reserve');
+    expect(failed?.failure?.detail).toContain("code: 'ERR_TEST_FAILURE'");
+    expect(failed?.failure?.detail).toContain(
+      '/home/runner/work/fuelway/fuelway/test/trip.test.js:16:10',
+    );
+  });
+});
+
 describe('parseJunit edge cases derived from the real fixtures', () => {
   const playwright = readFixture('testpulse/junit/playwright-one-failure.xml');
   const gradle = readFixture(
@@ -679,7 +727,7 @@ describe('parseJunit edge cases derived from the real fixtures', () => {
     expect((caught as ParseError).location).toBe('file 1, testsuite "home.spec.ts"');
   });
 
-  it('rejects a testcase directly under testsuites with a specific error', () => {
+  it('reads a testcase directly under testsuites beside the testsuites, by its classname', () => {
     // Derived from the Playwright fixture: the first testsuite's tags are removed around its testcase.
     const bare = playwright
       .replace(/<testsuite name="home.spec.ts"[^>]*>\n/, '')
@@ -688,9 +736,22 @@ describe('parseJunit edge cases derived from the real fixtures', () => {
         '</testcase>\n<testsuite name="zz',
       );
     expect(bare).toMatch(/<testsuites [^>]*>\n<testcase /);
+    const original = parseJunit([playwright]);
+    const report = parseJunit([bare]);
+    expect(report.tests).toHaveLength(original.tests.length);
+    expect(report.tests).toEqual(expect.arrayContaining(original.tests));
+    expect(report.tests[0]).toMatchObject({
+      suite: 'home.spec.ts',
+      name: 'home page renders the testpulse heading',
+      status: 'passed',
+    });
+  });
+
+  it('refuses a bare testcase with no classname, naming the file', () => {
+    const bare = readFixture('fuelway/junit/trip.xml').replace(' classname="test"', '');
     const caught = catchError(() => parseJunit([bare]));
     expect(caught).toBeInstanceOf(ParseError);
-    expect((caught as ParseError).message).toMatch(/directly under testsuites/);
+    expect((caught as ParseError).message).toMatch(/classname/);
     expect((caught as ParseError).location).toBe('file 1');
   });
 

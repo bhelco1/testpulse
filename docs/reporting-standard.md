@@ -1,6 +1,6 @@
-# testpulse reporting standard, v1.2
+# testpulse reporting standard, v1.3
 
-Version 1.2, 2026-11-20 (version 1, 2026-09-30). Owner: testpulse (this file). Implementation truth: [`docs/spec.md`](spec.md).
+Version 1.3, 2026-12-05 (version 1, 2026-09-30). Owner: testpulse (this file). Implementation truth: [`docs/spec.md`](spec.md).
 
 This is the rulebook for a project that reports test results to testpulse. It is written for whoever changes that project's CI, test frameworks or result output, human or Claude session, working in the project's own repository. It states what the project must do; the spec states how testpulse implements it, and each rule cites the spec section it comes from.
 
@@ -72,12 +72,14 @@ A report with coverage and no results is refused. Console output, logs and HTML 
 | JaCoCo | the XML output of the Gradle JaCoCo report task | In use (Ostomate2); fixtures in `fixtures/ostomate2/jacoco/` |
 | istanbul (Jest coverage) | `--coverageReporters=json-summary`, giving `coverage/coverage-summary.json` | In use (routeserve); fixtures in `fixtures/routeserve/istanbul/` |
 | istanbul (Vitest v8 coverage) | `json-summary` in `coverage.reporter`, giving `coverage/coverage-summary.json` | In use (testpulse `checks`); fixture `fixtures/testpulse/istanbul/unit.json` |
+| node:test (Node's built-in test runner) | `node --test --test-reporter=junit --test-reporter-destination=<file>`; add `--test-reporter=spec --test-reporter-destination=stdout` to keep the console output. Every testcase gets `classname="test"`, so layer rules match on `job`, `module` or `platform`, not `suite`, and two tests with one title in one module are one test | In use (Fuelway); fixtures in `fixtures/fuelway/junit/` |
+| istanbul (c8) | `c8 --reporter=json-summary --report-dir=<dir>`, giving `<dir>/coverage-summary.json` | In use (Fuelway `core`); fixture `fixtures/fuelway/istanbul/core.json` |
 
 A tool with no fixture in `fixtures/` is unproven; today every tool in the table has one. The first project to use an unproven tool MUST get a real, scrubbed result file captured into testpulse's `fixtures/`, with parser tests, before its reports are relied on (section 9).
 
 ### What the parsers require
 
-- **JUnit XML:** a `testsuite` root or a `testsuites` wrapper; every `testcase` has `classname` (the suite) and `name`; no `testsuite` nested inside another; `time` a plain decimal in seconds; no DTD or external entity.
+- **JUnit XML:** a `testsuite` root or a `testsuites` wrapper, with each `testcase` inside a `testsuite` or directly under the wrapper; every `testcase` has `classname` (the suite) and `name`; no `testsuite` nested inside another; `time` a plain decimal in seconds; no DTD or external entity.
 - **Jest JSON:** the file `--json` writes. A test file that fails to load becomes one `error` result named `<suite load failure>`, so it cannot ingest as green. Suites are file paths made repo-relative by `path_prefix`, which the reporter sets to the runner's workspace.
 - **JaCoCo XML:** a `report` root with report-level `LINE` counters (and `BRANCH` when present). JaCoCo's own public DOCTYPE is the only DOCTYPE allowed.
 - **istanbul:** `total.lines` and `total.branches`, covered and total.
@@ -306,4 +308,5 @@ None open. A question this standard raises is recorded here, decided in testpuls
 | v1 | 2026-09-30 | First version. Incorporates the decisions of 2026-09-30 on the draft's open questions (failed uploads, missing coverage, several workflows, partial re-runs, reports varying by trigger, running every test after a failure, the conformance link, the shared action, tools with no fixture), on Maestro flow titles, on the versioning process and on CI workflow status. Not yet published to projects. |
 | v1.1 | 2026-11-18 | Minor: asks nothing new of a project. The endpoint may answer 202 (stored, processed shortly, [spec §6.6](spec.md#66-report-inbox)), which the reporter counts as success; the reporter retries no response and any 5xx 5 times over about 2 minutes, and no 4xx (it used curl's two retries, which included 429). Minor versions are added to the versioning rules (section 1). After 4 reports were lost on 2026-11-18, when the database cancelled `ingest_report` (57014) under load. Projects that copy `scripts/testpulse-report.sh` take the new copy; the shared action has it once its `v1` tag moves. |
 | v1.2 | 2026-11-20 | Minor: asks nothing new of a project. On a pull request the shared action sends the PR's head commit as `commit_sha`, read from the event payload as `TESTPULSE_COMMIT_SHA`; it sent `GITHUB_SHA`, which on `pull_request` is GitHub's merge commit of the PR and its base, on no branch, so a PR run showed and linked a commit that matched nothing on the PR. Other events still send `GITHUB_SHA`. A copied script sends `GITHUB_SHA` unless its step sets `TESTPULSE_COMMIT_SHA` (section 4). Projects on the action have it once its `v1` tag moves; projects that copy `scripts/testpulse-report.sh` take the new copy. |
+| v1.3 | 2026-12-05 | Minor: asks nothing new of a project. testpulse reads a JUnit `testcase` directly under a `testsuites` wrapper, as Node's built-in test runner writes every one; it refused such a file with 400 before. node:test and istanbul from c8 join the tools in use (section 3), with fixtures from Fuelway. Decided by Bobby. |
 | v1 | 2026-10-07 | Wording only, so still v1: no MUST or SHOULD is added, removed or tightened. The shared action is available and the onboarding checklist shows its `uses:` form, with a copied script still conforming; the reporter writes a job-summary line when a report is refused or not sent; testpulse reports its own results (Vitest and Playwright in use, with fixtures, and each Playwright project its own platform); the conformance link opens now testpulse is public. |

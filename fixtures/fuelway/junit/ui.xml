@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="ui: a planned trip shows distance, total time, stops, prices, leg times and fuel type" time="1.071529" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: location button hidden on desktop; phone shows it, plans from GPS, hides Print" time="0.496022" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: a failed plan shows the error and clears the previous results" time="0.295486" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: first run opens Settings; a bad key explains why, a good key closes it" time="0.284284" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: the map retries loading tiles after an earlier failure" time="0.250053" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: send to phone (desktop) shows a QR code and copies the trip link" time="0.511903" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: send to phone (phone app) opens Google Maps directly, no QR code" time="0.303008" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: send to phone splits a long trip into labelled parts" time="0.558784" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: Escape closes Settings and the Send to phone panel" time="0.353046" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: last trip's settings come back on reopen, except a GPS start" time="0.223685" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: estimated prices are labelled; a one-tank trip says no stops are needed" time="0.324949" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: double-clicking Plan only plans once; controls lock while it runs" time="1.026711" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<testcase name="ui: fuelway:replan re-plans the last trip with the extra detail, and does nothing before a trip is planned" time="0.561106" classname="test" file="/home/runner/work/fuelway/fuelway/test/ui.test.js"/>
+	<!-- tests 13 -->
+	<!-- suites 0 -->
+	<!-- pass 13 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 6525.615958 -->
+</testsuites>

@@ -84,6 +84,7 @@ describe('loadProjectFiles', () => {
     expect(files.map((file) => file.slug)).toEqual([
       'atpr',
       'bobby-dashboard',
+      'fuelway',
       'ostomate-web-dashboard',
       'ostomate2',
       'routeserve',

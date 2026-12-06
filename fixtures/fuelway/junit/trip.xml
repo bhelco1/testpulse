@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="flags-off: with both switches off a trip plans exactly as with the switches as shipped; a switch not true or false is refused" time="0.011062" classname="test" file="/home/runner/work/fuelway/fuelway/test/flags-off.test.js"/>
+	<testcase name="flags-off: with both switches off only the fuel planner's Google hosts are asked anything" time="0.001660" classname="test" file="/home/runner/work/fuelway/fuelway/test/flags-off.test.js"/>
+	<testcase name="trip: full plan is internally consistent (fuel, money, time)" time="0.007927" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: stays inside the API call budget, and GPS start skips the lookup" time="0.003996" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: if timing the last leg fails, the plan still comes back with an estimate" time="0.001628" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: result carries Send-to-phone links; an unknown destination fails clearly" time="0.001890" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: a valid ISO 8601 departure comes back unchanged and nothing else changes; an invalid one is dropped" time="0.012386" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<!-- tests 7 -->
+	<!-- suites 0 -->
+	<!-- pass 7 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 76.718917 -->
+</testsuites>

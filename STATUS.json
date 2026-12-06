@@ -46,10 +46,10 @@
       "status": "active"
     }
   ],
-  "now": "Fuelway registered (#51); node:test JUnit support drafted (#52)",
+  "now": "Fuelway registered (#51); node:test JUnit accepted, standard v1.3 (#52)",
   "next": "Find why run pages are still slow on production; then build v24 (stable test count)",
   "waitingOnBobby": [
-    "Decide #52: accept node:test JUnit, or Fuelway reports are refused",
+    "Fuelway: run project:add fuelway into its TESTPULSE_TOKEN; set TESTPULSE_URL",
     "Move reporter v1 tag to #48",
     "Accept v25 and its 4 design questions",
     "Approve speed fix for failing list, stats, test history"

@@ -510,3 +510,34 @@ describe('ATPR acceptance against projects/atpr.yaml', () => {
     );
   });
 });
+
+describe('Fuelway acceptance against projects/fuelway.yaml', () => {
+  const resolve = compileLayerRules(loadProjectFile(projectFilePath('fuelway')).layer_rules);
+  const reports = [
+    { job: 'test', module: 'core', platform: 'node' },
+    { job: 'test', module: 'trip', platform: 'node' },
+    { job: 'ui', module: 'ui', platform: 'chrome' },
+  ] as const;
+  const casesOf = (report: (typeof reports)[number]) =>
+    parseJunit([readFileSync(fixture(`fuelway/junit/${report.module}.xml`), 'utf8')]).tests.map(
+      (test) => ({ ...target({ ...report, suite: test.suite }), cases: 1 }),
+    );
+
+  it('test/core/node: unit 39, the logic and conformance tests', () => {
+    expect(countByLayer(resolve, casesOf(reports[0]))).toEqual({ unit: 39 });
+  });
+
+  it('test/trip/node: integration 7', () => {
+    expect(countByLayer(resolve, casesOf(reports[1]))).toEqual({ integration: 7 });
+  });
+
+  it('ui/ui/chrome: component 13', () => {
+    expect(countByLayer(resolve, casesOf(reports[2]))).toEqual({ component: 13 });
+  });
+
+  it('resolves by module alone, since every node:test testcase has suite "test"', () => {
+    const all = reports.flatMap(casesOf);
+    expect(new Set(all.map((item) => item.suite))).toEqual(new Set(['test']));
+    expect(countByLayer(resolve, all)).toEqual({ unit: 39, integration: 7, component: 13 });
+  });
+});

@@ -202,6 +202,40 @@ Three CLI testcases carry a `system-err` block with the CLI's own log lines: a r
 
 Scrub: two plain string substitutions. The machine's name in every `testsuite`'s `hostname` was replaced with `localhost` (7 replacements), and the macOS per-user temporary directory in one logged output path was replaced with `/tmp/` (1 replacement), the Linux runner's temporary directory. Nothing else changed; a diff against the raw capture shows those 8 lines only, and a grep for `bobby`, `helco`, `/Users/`, `/var/folders`, `/private`, `.lan`, `@gmail`, `token` and `secret` finds nothing. The raw capture is not committed.
 
+## Fuelway
+
+Public repo `bhelco1/fuelway`, the first project to report from Node's built-in test runner (`node:test`) and the first to send c8 coverage. Its CI does not upload result files, so the files were captured 2026-12-05 on a developer machine from a fresh `git clone` of the local checkout at commit `929a90afdea43cdc689ba6bcf717ec0923b39130`, the head of `main` whose CI run 47598295238 passed, with Node 24.18.0, c8 12.0.0, playwright-core 1.65.1 and Google Chrome 158, running the same scripts CI runs:
+
+```
+ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci
+npm run test:ci:core   # test-results/core.xml, coverage/core/coverage-summary.json
+npm run test:ci:trip   # test-results/trip.xml
+npm run test:ci:ui     # test-results/ui.xml
+```
+
+Every file is a `testsuites` root with the `testcase` elements directly inside it and no `testsuite`. Every testcase has `classname="test"`, a `time` in plain decimal seconds and a `file` attribute naming its test file; the counts are XML comments before the closing tag.
+
+| Path | Source | Counts |
+|---|---|---|
+| `fuelway/junit/core.xml` | `test:ci:core`, `node --test --test-reporter=junit` | 39 tests, all passed: 34 logic tests and the 5 of `test/conformance.test.js` |
+| `fuelway/junit/trip.xml` | `test:ci:trip` | 7 tests, all passed |
+| `fuelway/junit/ui.xml` | `test:ci:ui`, the renderer in Google Chrome through playwright-core | 13 tests, all passed |
+| `fuelway/istanbul/core.json` | `test:ci:core`, c8 `--reporter=json-summary` | 9 files + `total`: lines 521/525, branches 243/280 |
+
+### Failing run
+
+Deliberately induced and synthetic, not a Fuelway defect. In the same throwaway clone, one assertion in `test/trip.test.js` (line 16, "arrives above reserve") was inverted so that exactly one test fails, `npm run test:ci:trip` was run (it exited 1 and still wrote the file), and the edit was reverted with `git checkout -- .`. The passing `trip.xml` above was captured again after the revert, because the failing run overwrote it. The local Fuelway checkout was never touched.
+
+| Path | Source | Counts |
+|---|---|---|
+| `fuelway/junit/trip-one-failure.xml` | `test:ci:trip` with the inverted assertion | 7 tests, 6 passed, 1 failed |
+
+The failed testcase carries a `failure="arrives above reserve"` attribute and a `<failure type="testCodeFailure" message="arrives above reserve">` child whose text is node:test's inspected `ERR_TEST_FAILURE` error: the assertion's message, three stack lines under the test file or Node internals, and the `AssertionError` fields. No source text is in it.
+
+### Scrub
+
+One plain string substitution on all five files: the clone's absolute path (under the macOS temporary directory) was replaced with the GitHub Actions workspace path `/home/runner/work/fuelway/fuelway/` (39, 7, 13 and 8 replacements in `core.xml`, `trip.xml`, `ui.xml` and `trip-one-failure.xml`, all in `file` attributes and the one stack frame; 9 in `core.json`, its file keys). Nothing else changed: the testcase counts and the coverage totals are as the runs printed them, and a grep for `bobby`, `helco`, `/Users/`, `/private`, `/tmp`, `@gmail`, `token`, `secret` and `hostname` finds nothing. The raw captures are not committed.
+
 ## Known gaps
 
 - No fixture contains a Jest `pending`/`todo`/`skipped` result. The only JUnit `<error>` elements are Playwright's timeouts in `testpulse/junit/playwright-e2e.xml`. The parser tests for the Jest branches, and the older `<error>` tests, rewrite one of the captured files in the test itself and say so in a comment; no hand-written result sample exists.

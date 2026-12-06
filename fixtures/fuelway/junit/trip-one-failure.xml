@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="flags-off: with both switches off a trip plans exactly as with the switches as shipped; a switch not true or false is refused" time="0.012320" classname="test" file="/home/runner/work/fuelway/fuelway/test/flags-off.test.js"/>
+	<testcase name="flags-off: with both switches off only the fuel planner's Google hosts are asked anything" time="0.001810" classname="test" file="/home/runner/work/fuelway/fuelway/test/flags-off.test.js"/>
+	<testcase name="trip: full plan is internally consistent (fuel, money, time)" time="0.008568" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js" failure="arrives above reserve">
+		<failure type="testCodeFailure" message="arrives above reserve">
+[Error [ERR_TEST_FAILURE]: arrives above reserve] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: arrives above reserve
+      at TestContext.&lt;anonymous> (/home/runner/work/fuelway/fuelway/test/trip.test.js:16:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testcase name="trip: stays inside the API call budget, and GPS start skips the lookup" time="0.004391" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: if timing the last leg fails, the plan still comes back with an estimate" time="0.001580" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: result carries Send-to-phone links; an unknown destination fails clearly" time="0.002219" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<testcase name="trip: a valid ISO 8601 departure comes back unchanged and nothing else changes; an invalid one is dropped" time="0.014057" classname="test" file="/home/runner/work/fuelway/fuelway/test/trip.test.js"/>
+	<!-- tests 7 -->
+	<!-- suites 0 -->
+	<!-- pass 6 -->
+	<!-- fail 1 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 83.304833 -->
+</testsuites>

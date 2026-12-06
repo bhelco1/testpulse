@@ -405,6 +405,7 @@ test('shows every section from the database, and records no visit of admin', asy
     'ATPRPrivateLast report—YAML sync+ Not registeredprojects/atpr.yaml has no database row. Register it with npm run project:add atpr.No row, no key',
     'Pi DashboardPublicLast report—YAML sync+ Not registeredprojects/bobby-dashboard.yaml has no database row. Register it with npm run project:add bobby-dashboard.No row, no key',
     'Ostomate Web DashboardPrivateLast report—YAML sync+ Not registeredprojects/ostomate-web-dashboard.yaml has no database row. Register it with npm run project:add ostomate-web-dashboard.No row, no key',
+    'FuelwayPublicLast report—YAML sync+ Not registeredprojects/fuelway.yaml has no database row. Register it with npm run project:add fuelway.No row, no key',
   ]);
 
   const job = section(page, 'Daily job');

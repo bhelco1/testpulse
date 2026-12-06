@@ -1,0 +1,57 @@
+slug: fuelway
+name: Fuelway
+tagline: "Road-trip fuel planner: where to stop, each station's live price, and the drive time."
+description: >-
+  Enter a start, a destination, a tank size and MPG. Fuelway finds the driving route, picks real
+  gas stations along it before the tank drops to the chosen reserve, and totals the trip using
+  each station's current listed price from Google Maps, labelling any estimate. Ships as an
+  Electron desktop app for macOS and Windows and a Capacitor phone app, from one shared UI and
+  planning core.
+visibility: public
+repo_url: https://github.com/bhelco1/fuelway
+default_branch: main
+expected_cadence_days: 8
+sort_order: 70
+
+dev_stack:
+  - category: Desktop
+    items: [Electron 39, electron-builder 26]
+  - category: Phone
+    items: [Capacitor 8 (Android)]
+  - category: Web
+    items: [HTML, CSS, JavaScript, Leaflet 1.9]
+  - category: Services
+    items: [Google Routes API, Places API (New), Map Tiles API]
+  - category: Delivery
+    items: [GitHub Actions]
+
+test_stack:
+  - category: Runners
+    items: [node:test (Node 24)]
+  - category: Browser
+    items: [playwright-core 1.65 with Google Chrome]
+  - category: Coverage
+    items: [c8 12 (V8)]
+
+# CI's test:ci:core runs c8 with --check-coverage --lines 97 --branches 84; only the line floor
+# has a place here.
+coverage_floors:
+  core: 97
+
+# CI (.github/workflows/ci.yml in bhelco1/fuelway) posts three node:test JUnit reports:
+# test/core/node (logic and conformance tests, with c8 coverage), test/trip/node (whole trips
+# against a fake Google) and ui/ui/chrome (the real renderer in Chrome with a fake backend).
+# node:test gives every testcase classname="test", so suite globs cannot separate the layers.
+layer_rules:
+  - match: { module: trip }
+    layer: integration
+  - match: { module: ui }
+    layer: component
+  - default: unit
+
+declared_suites:
+  - name: Live Google API check (check-key.sh)
+    layer: api
+    count: 3
+    status: authored_not_executed
+    note: Real billed calls; run by hand before sharing a build.

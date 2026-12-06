@@ -124,6 +124,7 @@ describe('readDeployedProjectFiles', () => {
     expect(readDeployedProjectFiles().map(({ slug }) => slug)).toEqual([
       'atpr',
       'bobby-dashboard',
+      'fuelway',
       'ostomate-web-dashboard',
       'ostomate2',
       'routeserve',

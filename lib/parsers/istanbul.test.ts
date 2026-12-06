@@ -50,6 +50,18 @@ describe('parseIstanbulSummary against routeserve coverage-summary.json', () => 
   });
 });
 
+// c8 writes the same json-summary from V8 coverage (Fuelway's core module).
+describe('parseIstanbulSummary against Fuelway c8 coverage-summary.json', () => {
+  it('reads the total lines and branches of the core run', () => {
+    expect(parseIstanbulSummary(readFixture('fuelway/istanbul/core.json'))).toEqual({
+      linesCovered: 521,
+      linesTotal: 525,
+      branchesCovered: 243,
+      branchesTotal: 280,
+    });
+  });
+});
+
 describe('parseIstanbulSummary edge cases derived from the real fixtures', () => {
   const shared = readFixture('routeserve/istanbul/shared.json');
 

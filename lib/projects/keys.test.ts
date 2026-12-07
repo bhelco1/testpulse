@@ -90,4 +90,18 @@ describe('describeIssuedKey', () => {
     expect(text).toMatch(/not be shown again/i);
     expect(text).toContain('project:rotate-key');
   });
+
+  // Spec section 10 ("Against production") puts the key into a CI secret with
+  // awk '$1 ~ /^tp_/ {print $1}', so it must be the only line whose first word starts with tp_.
+  it('makes the key the only line whose first word starts with tp_, even for a tp_ slug', () => {
+    const { key } = generateApiKey(BYTES_A);
+    const text = describeIssuedKey('tp_example', key);
+
+    const firstWords = text
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/)[0] ?? '')
+      .filter((word) => word.startsWith(API_KEY_PREFIX));
+
+    expect(firstWords).toEqual([key]);
+  });
 });

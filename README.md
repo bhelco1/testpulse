@@ -81,6 +81,8 @@ publishable key.
 - `npm run project:rotate-key <slug>` issues a new API key for a project and prints it once
 - `npm run backfill <slug> <file>` imports a project's dashboard history as backfilled runs; re-running is a no-op
 
+`project:add`, `projects:sync` and `project:rotate-key` read `.env.local`, so as they stand they work on the local database. To run them against production, and to put a new key straight into a project's `TESTPULSE_TOKEN` secret without displaying it, use the command in [spec section 10](docs/spec.md#10-adding-a-project), "Against production".
+
 ## Test strategy
 
 The full strategy is spec section 16.

@@ -207,7 +207,7 @@ Planned (section 10), with the build still never failed by reporting:
 - The key MUST be stored only as the CI secret `TESTPULSE_TOKEN`. The endpoint is the CI variable `TESTPULSE_URL`, a variable rather than a secret. The shared action takes them as its `token` and `url` inputs.
 - The key MUST NOT be printed, echoed, committed, or written to a file that is uploaded as an artifact. The reporter sends it only in the `Authorization` header.
 - Workflows triggered from forks get no secrets; the reporter then skips with a notice, as intended.
-- `npm run project:add <slug>` and `npm run project:rotate-key <slug>`, run in testpulse, print a key once. Rotation invalidates the previous key immediately, so the project's secret is updated straight after. Rotate whenever a key may have been exposed.
+- `npm run project:add <slug>` and `npm run project:rotate-key <slug>`, run in testpulse, print a key once. Run against production as [spec §10](spec.md#10-adding-a-project) shows ("Against production"); run as they stand they reach only the local database. Its command sends only the key into the project's `TESTPULSE_TOKEN` secret, without displaying it, and stores nothing if the script fails. Never pipe a script's whole output into the secret: it holds several lines. Rotation invalidates the previous key immediately, so the project's secret is updated straight after. Rotate whenever a key may have been exposed.
 
 ## 9. Checklists
 
@@ -217,11 +217,11 @@ In testpulse ([spec §10](spec.md#10-adding-a-project)):
 
 1. Write `projects/<slug>.yaml`: metadata, `visibility`, stacks, `layer_rules`, `name_normalization` if needed, `declared_suites` for anything that will not report yet, `coverage_floors` matching CI. [Appendix B](spec.md#appendix-b-example-project-file) is an example.
 2. Capture a real result file for each format and tool the project will send into `fixtures/<slug>/`, scrubbed of private paths and source text, with its provenance and capture command in `fixtures/README.md`. Test the layer rules against it in `lib/ingest/layer-rules.test.ts`, asserting each layer's count.
-3. Run `npm run project:add <slug>` and keep the printed key only until step 4.
+3. Run `npm run project:add <slug>` against production with the command in [spec §10](spec.md#10-adding-a-project) ("Against production"), which also does step 4's `TESTPULSE_TOKEN` secret.
 
 In the project's repo:
 
-4. Add `TESTPULSE_TOKEN` as a secret and `TESTPULSE_URL` as a variable.
+4. Add `TESTPULSE_TOKEN` as a secret, if step 3 did not, and `TESTPULSE_URL` as a variable.
 5. In the main CI workflow (rule 2.7), add a report step with `if: always()` to every job that runs tests, one step per `(job, module, platform)`, and make sure every test task runs after a failure (rule 2.4). Use the shared action:
 
    ```yaml
@@ -309,4 +309,5 @@ None open. A question this standard raises is recorded here, decided in testpuls
 | v1.1 | 2026-11-18 | Minor: asks nothing new of a project. The endpoint may answer 202 (stored, processed shortly, [spec §6.6](spec.md#66-report-inbox)), which the reporter counts as success; the reporter retries no response and any 5xx 5 times over about 2 minutes, and no 4xx (it used curl's two retries, which included 429). Minor versions are added to the versioning rules (section 1). After 4 reports were lost on 2026-11-18, when the database cancelled `ingest_report` (57014) under load. Projects that copy `scripts/testpulse-report.sh` take the new copy; the shared action has it once its `v1` tag moves. |
 | v1.2 | 2026-11-20 | Minor: asks nothing new of a project. On a pull request the shared action sends the PR's head commit as `commit_sha`, read from the event payload as `TESTPULSE_COMMIT_SHA`; it sent `GITHUB_SHA`, which on `pull_request` is GitHub's merge commit of the PR and its base, on no branch, so a PR run showed and linked a commit that matched nothing on the PR. Other events still send `GITHUB_SHA`. A copied script sends `GITHUB_SHA` unless its step sets `TESTPULSE_COMMIT_SHA` (section 4). Projects on the action have it once its `v1` tag moves; projects that copy `scripts/testpulse-report.sh` take the new copy. |
 | v1.3 | 2026-12-05 | Minor: asks nothing new of a project. testpulse reads a JUnit `testcase` directly under a `testsuites` wrapper, as Node's built-in test runner writes every one; it refused such a file with 400 before. node:test and istanbul from c8 join the tools in use (section 3), with fixtures from Fuelway. Decided by Bobby. |
+| v1.3 | 2026-12-07 | Wording only, so still v1.3: no MUST or SHOULD is added, removed or tightened. Sections 8 and 9 point to spec §10's command for issuing a key against production, which stores only the key in `TESTPULSE_TOKEN` and nothing on failure; piping a script's whole output into the secret had stored every line of it. |
 | v1 | 2026-10-07 | Wording only, so still v1: no MUST or SHOULD is added, removed or tightened. The shared action is available and the onboarding checklist shows its `uses:` form, with a copied script still conforming; the reporter writes a job-summary line when a report is refused or not sent; testpulse reports its own results (Vitest and Playwright in use, with fixtures, and each Playwright project its own platform); the conformance link opens now testpulse is public. |

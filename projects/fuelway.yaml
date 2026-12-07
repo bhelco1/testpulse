@@ -21,7 +21,14 @@ dev_stack:
   - category: Web
     items: [HTML, CSS, JavaScript, Leaflet 1.9]
   - category: Services
-    items: [Google Routes API, Places API (New), Map Tiles API]
+    items:
+      [
+        Google Routes API,
+        Places API (New),
+        Map Tiles API,
+        Google Weather API,
+        National Weather Service API,
+      ]
   - category: Delivery
     items: [GitHub Actions]
 
@@ -52,6 +59,6 @@ layer_rules:
 declared_suites:
   - name: Live Google API check (check-key.sh)
     layer: api
-    count: 3
+    count: 4
     status: authored_not_executed
     note: Real billed calls; run by hand before sharing a build.

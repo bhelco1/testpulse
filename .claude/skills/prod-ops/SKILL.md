@@ -34,7 +34,7 @@ Production is the hosted Supabase project behind the public site. Mistakes there
 
 - Sync: `NEXT_PUBLIC_SUPABASE_URL=https://hgdjmafltgrcuggrajku.supabase.co SUPABASE_SECRET_KEY="$KEY" npm run -s projects:sync`, output redacted. It never touches API keys. Expect "updated" for changed files and "skipped" for a YAML with no row yet.
 - Then check the live page shows the change (e.g. `curl` the project page and grep for the new value). The site may be cached or a deploy behind, so say which.
-- `project:add <slug>` and `project:rotate-key <slug>` print a reporting key once. That key belongs only in the reporting repo's `TESTPULSE_TOKEN` Actions secret. Send it straight there without displaying it (pipe it into `gh secret set TESTPULSE_TOKEN -R <owner>/<repo>`), or have Bobby run the command with `! ` so the output lands only in his terminal. Never write it to a file.
+- `project:add <slug>` and `project:rotate-key <slug>` print several lines, one of them the reporting key. That key belongs only in the reporting repo's `TESTPULSE_TOKEN` Actions secret. Send it there with the command in `docs/spec.md` section 10, "Against production", which extracts only the key and stores nothing if the script fails. Never pipe the whole output into `gh secret set`: on 2026-12-05 that stored a failed run's error as Fuelway's secret. Never write the key to a file.
 
 ## After
 

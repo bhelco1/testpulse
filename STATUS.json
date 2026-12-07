@@ -1,7 +1,7 @@
 {
   "name": "testpulse",
   "tagline": "Live test-results dashboard that all my projects report into \u2014 QA tool and hiring-manager portfolio piece",
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "state": "active",
   "planDoc": "docs/spec.md \u00a717",
   "phases": [
@@ -46,10 +46,9 @@
       "status": "active"
     }
   ],
-  "now": "Fuelway registered (#51); node:test JUnit accepted, standard v1.3 (#52)",
+  "now": "Fuelway reporting on production; how to issue a key on production documented",
   "next": "Find why run pages are still slow on production; then build v24 (stable test count)",
   "waitingOnBobby": [
-    "Fuelway: run project:add fuelway into its TESTPULSE_TOKEN secret",
     "Move reporter v1 tag to #48",
     "Accept v25 and its 4 design questions",
     "Approve speed fix for failing list, stats, test history"
